@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Local Data Table</title>
+  <style>
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { padding: 8px; border: 1px solid black; }
+    button { padding: 5px 10px; }
+  </style>
+</head>
+<body>
+
+<h2>Local API Data Table</h2>
+
+<table id="dataTable">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Date Time</th>
+      <th>Voltage</th>
+      <th>DG</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const API = "http://localhost:3000";
+
+async function loadData() {
+  const res = await fetch(`${API}/data`);
+  const data = await res.json();
+
+  const tbody = document.querySelector("#dataTable tbody");
+  tbody.innerHTML = "";
+
+  data.forEach(item => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${item.id}</td>
+        <td>${item.datetime}</td>
+        <td>${item.voltage}</td>
+        <td>${item.dg}</td>
+        <td>
+          <button onclick="deleteData(${item.id})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function deleteData(id) {
+  await fetch(`${API}/data/${id}`, { method: "DELETE" });
+  loadData();
+}
+
+loadData();
+</script>
+
+</body>
+</html>
