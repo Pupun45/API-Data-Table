@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Local Data Table</title>
+  <title>Render API Data Table</title>
   <style>
+    h2{
+      text-align: center;
+    }
     table { border-collapse: collapse; width: 100%; margin-top: 20px; }
     th, td { padding: 8px; border: 1px solid black; }
-    button { padding: 5px 10px; }
+    button { padding: 5px 10px; margin-right: 5px; }
   </style>
 </head>
 <body>
 
-<h2>Local API Data Table</h2>
+<h2>Render API Data Table</h2>
 
 <table id="dataTable">
   <thead>
@@ -26,7 +29,8 @@
 </table>
 
 <script>
-const API = "http://localhost:3000";
+// Set your Render API URL here
+const API = "https://api-data-table-2.onrender.com";
 
 async function loadData() {
   const res = await fetch(`${API}/data`);
@@ -41,8 +45,9 @@ async function loadData() {
         <td>${item.id}</td>
         <td>${item.datetime}</td>
         <td>${item.voltage}</td>
-        <td>${item.dg}</td>
+        <td>${item.DG}</td>
         <td>
+          <button onclick="updateData(${item.id})">Update</button>
           <button onclick="deleteData(${item.id})">Delete</button>
         </td>
       </tr>
@@ -51,7 +56,22 @@ async function loadData() {
 }
 
 async function deleteData(id) {
-  await fetch(`${API}/data/${id}`, { method: "DELETE" });
+  await fetch(`${API}/delete/${id}`, { method: "DELETE" });
+  loadData();
+}
+
+async function updateData(id) {
+  const voltage = prompt("Enter new voltage:");
+  const DG = prompt("Enter new DG status (ON/OFF):");
+
+  if (!voltage || !DG) return alert("Voltage and DG are required");
+
+  await fetch(`${API}/update/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ voltage, DG })
+  });
+
   loadData();
 }
 
